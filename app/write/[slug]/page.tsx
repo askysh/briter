@@ -4,12 +4,15 @@ import { notFound } from "next/navigation";
 
 import { PostEditor } from "@/components/post-editor";
 import { createAppServices } from "@/lib/app/services";
+import { requireAdminPage } from "@/lib/auth/require-admin";
 
 export default async function EditPostPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  await requireAdminPage();
+
   const { slug } = await params;
   const { repository } = await createAppServices();
   const post = await repository.getPost(slug);

@@ -19,7 +19,8 @@ export async function generateMetadata({
     getSiteIdentity(),
   ]);
   const post = await repository.getPost(slug);
-  if (!post) return {};
+  // This page is public: a draft must not show its title or summary in the metadata.
+  if (!post || post.status !== "published") return {};
 
   const url = `${site.baseUrl}/posts/${post.slug}`;
   return {

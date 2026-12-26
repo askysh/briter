@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 
 import { enforceSameOrigin } from "@/lib/auth/csrf";
@@ -9,6 +10,14 @@ export async function requireAdmin() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   return null;
+}
+
+/**
+ * Guard for admin pages. The middleware only sees that a session cookie exists,
+ * so each page must check that the cookie is genuine before it loads any data.
+ */
+export async function requireAdminPage() {
+  if (!(await hasValidSessionCookie())) redirect("/login");
 }
 
 /**
