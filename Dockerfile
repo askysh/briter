@@ -1,4 +1,4 @@
-FROM oven/bun:1 AS deps
+FROM oven/bun:1.5.0 AS deps
 WORKDIR /app
 COPY package.json bun.lock ./
 # The bun workspace (packages/*) must be present or the frozen lockfile
@@ -11,7 +11,7 @@ WORKDIR /app
 COPY . .
 RUN bun run build
 
-FROM oven/bun:1 AS runtime
+FROM oven/bun:1.5.0 AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 # The git-sync worker shells out to `git` (and pushes over SSH), neither of
