@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Security: turn two-factor login on or off under Settings → Sign-in. Before, it was only possible during setup. Turning it on signs out all other devices.
+- Recovery: `scripts/disable-two-factor.mjs` turns off two-factor when the authenticator is lost, and `scripts/reset-admin.mjs` now also runs in the Docker image.
 - Install: remove the `bunx create-briter-app` instructions and the npm publish step. The package was never published, so another person could have claimed the name. Run the scaffolder from a clone instead (see `docs/cli.mdx`).
 - Uploads: serve images under a nested `BRITER_UPLOAD_ROUTE_BASE` (e.g. `/uploads/notes`). Before, the editor preview showed a broken image for every upload when the route base was nested.
 - Uploads: images narrower than 1600px keep a full-width variant (a 768px image gets 400 and 768, not only 400). The editor links the largest WebP variant when no 800px variant exists.

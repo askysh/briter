@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import * as OTPAuth from "otpauth";
 
 import { enforceSameOrigin } from "@/lib/auth/csrf";
 import { hashPassword } from "@/lib/auth/password";
+import { isTotpCodeValid, provisionTotp } from "@/lib/auth/totp";
 import { loadRuntimeConfig, saveRuntimeConfig } from "@/lib/config/runtime-config";
 import { saveSecrets } from "@/lib/config/secrets";
 import { senseDiskUsage } from "@/lib/uploads/disk-usage";
@@ -24,21 +24,6 @@ type SetupPayload = {
   totpCode?: string;
   uploadStorageLimitBytes?: number;
 };
-
-/**
- * Build a TOTP instance from a base32 secret. The label tracks the site name so
- * the entry the user sees in their authenticator is recognisable.
- */
-function buildTotp(secret: string, siteName?: string) {
-  return new OTPAuth.TOTP({
-    issuer: "Briter",
-    label: siteName?.trim() || "Briter Admin",
-    algorithm: "SHA1",
-    digits: 6,
-    period: 30,
-    secret: OTPAuth.Secret.fromBase32(secret),
-  });
-}
 
 function onlyAllowedAdapter(key: string | undefined): string {
   return key === "git-target" ? "git-target" : "local-mdx";
@@ -74,9 +59,7 @@ export async function POST(request: Request) {
     if (config.configured) {
       return NextResponse.json({ error: "Already configured." }, { status: 409 });
     }
-    const totpSecret = new OTPAuth.Secret().base32;
-    const totpUri = buildTotp(totpSecret, payload.siteName).toString();
-    return NextResponse.json({ ok: true, totpSecret, totpUri });
+    return NextResponse.json({ ok: true, ...provisionTotp(payload.siteName) });
   }
 
   const config = await loadRuntimeConfig();
@@ -103,9 +86,7 @@ export async function POST(request: Request) {
     }
     // Require a valid code so a mis-scanned authenticator can't lock the admin
     // out. The secret is only persisted once a live code verifies against it.
-    const totp = buildTotp(totpSecret, payload.siteName);
-    const valid = totp.validate({ token: payload.totpCode ?? "", window: 1 });
-    if (valid === null) {
+    if (!isTotpCodeValid(totpSecret, payload.totpCode)) {
       return NextResponse.json(
         { error: "That code didn't match. Check your authenticator and try again." },
         { status: 400 },
