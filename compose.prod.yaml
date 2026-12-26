@@ -28,6 +28,9 @@ networks:
 services:
   web:
     restart: unless-stopped
+    # The server is small and shared: one runaway container must not take the others down.
+    mem_limit: 768m
+    pids_limit: 256
     user: "1001:1001"
     security_opt:
       - "no-new-privileges:true"
@@ -55,6 +58,8 @@ services:
 
   worker:
     restart: unless-stopped
+    mem_limit: 256m
+    pids_limit: 128
     user: "1001:1001"
     security_opt:
       - "no-new-privileges:true"
