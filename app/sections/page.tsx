@@ -4,12 +4,14 @@ import { redirect } from "next/navigation";
 
 import { SectionsManager } from "@/components/sections-manager";
 import { createAppServices } from "@/lib/app/services";
+import { requireAdminPage } from "@/lib/auth/require-admin";
 import { isFirstBoot } from "@/lib/config/runtime-config";
 
 export default async function SectionsPage() {
   if (await isFirstBoot()) {
     redirect("/setup");
   }
+  await requireAdminPage();
 
   const { sections, repository } = await createAppServices();
   const [all, posts] = await Promise.all([

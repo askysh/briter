@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { PostEditor } from "@/components/post-editor";
+import { requireAdminPage } from "@/lib/auth/require-admin";
 
 const emptyPost = {
   slug: "",
@@ -11,6 +12,8 @@ const emptyPost = {
   draft: true,
 };
 
-export default function NewPostPage() {
+export default async function NewPostPage() {
+  await requireAdminPage();
+
   return <PostEditor initialPost={emptyPost} />;
 }
