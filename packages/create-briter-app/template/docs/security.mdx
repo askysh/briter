@@ -17,6 +17,8 @@ Briter is a single-user application. Its security model is designed for one trus
 
 **TOTP** — optional 6-digit TOTP (RFC 6238). When enabled, the login form shows a TOTP field after the password. The TOTP secret is stored in `storage/secrets.json`.
 
+Turn it on or off under **Settings → Sign-in**. Both ask for the password and a current code, so a stolen session cannot change it. When you turn it on, Briter replaces the session secret: every other device is signed out, and preview links that you shared before stop working. If you lose your authenticator, see [Recovery](setup-wizard).
+
 **Rate limiting** — login attempts are throttled at **8 failed attempts per 10-minute window** (`lib/auth/rate-limit.ts`). The counter resets on successful login.
 
 ## Secrets storage

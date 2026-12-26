@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { cookies } from "next/headers";
+import type { NextResponse } from "next/server";
 
 import { SESSION_COOKIE } from "@/lib/auth/constants";
 import { getOrCreateSessionSecret } from "@/lib/auth/session-secret";
@@ -47,6 +48,16 @@ export async function verifySessionToken(
   } catch {
     return false;
   }
+}
+
+export async function setSessionCookie(response: NextResponse): Promise<void> {
+  response.cookies.set(SESSION_COOKIE, await createSessionToken(), {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: SESSION_MAX_AGE_MS / 1000,
+  });
 }
 
 export async function hasValidSessionCookie(): Promise<boolean> {

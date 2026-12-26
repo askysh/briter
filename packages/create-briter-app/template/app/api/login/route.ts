@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
-import * as OTPAuth from "otpauth";
 
-import { SESSION_COOKIE } from "@/lib/auth/constants";
 import { enforceSameOrigin } from "@/lib/auth/csrf";
 import { isRateLimited } from "@/lib/auth/rate-limit";
 import { verifyPassword } from "@/lib/auth/password";
-import { createSessionToken } from "@/lib/auth/session";
+import { setSessionCookie } from "@/lib/auth/session";
+import { isTotpCodeValid } from "@/lib/auth/totp";
 import { loadSecrets } from "@/lib/config/secrets";
 
 type LoginPayload = {
@@ -33,33 +32,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
   }
 
-  if (secrets.totpSecret) {
-    const totp = new OTPAuth.TOTP({
-      issuer: "Briter",
-      label: "Briter Admin",
-      algorithm: "SHA1",
-      digits: 6,
-      period: 30,
-      secret: OTPAuth.Secret.fromBase32(secrets.totpSecret),
-    });
-    const valid = totp.validate({
-      token: payload.totpCode ?? "",
-      window: 1,
-    });
-    if (valid === null) {
-      return NextResponse.json({ error: "Invalid TOTP code." }, { status: 401 });
-    }
+  if (secrets.totpSecret && !isTotpCodeValid(secrets.totpSecret, payload.totpCode)) {
+    return NextResponse.json({ error: "Invalid TOTP code." }, { status: 401 });
   }
 
-  const token = await createSessionToken();
   const response = NextResponse.json({ ok: true });
-  response.cookies.set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 60 * 60 * 24 * 7,
-  });
+  await setSessionCookie(response);
 
   return response;
 }

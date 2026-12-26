@@ -1,17 +1,20 @@
 export const dynamic = "force-dynamic";
 
 import { SettingsForm } from "@/components/settings-form";
+import { TwoFactorSettings } from "@/components/two-factor-settings";
 import { requireAdminPage } from "@/lib/auth/require-admin";
 import { loadRuntimeConfig } from "@/lib/config/runtime-config";
+import { loadSecrets } from "@/lib/config/secrets";
 import { resolveTheme } from "@/lib/theme/resolve";
 import { loadThemeConfig } from "@/lib/theme/store";
 
 export default async function SettingsPage() {
   await requireAdminPage();
 
-  const [config, runtime] = await Promise.all([
+  const [config, runtime, secrets] = await Promise.all([
     loadThemeConfig(),
     loadRuntimeConfig(),
+    loadSecrets(),
   ]);
   const resolved = resolveTheme(config);
 
@@ -36,6 +39,8 @@ export default async function SettingsPage() {
           publishedHrefTemplate: runtime.publishedHrefTemplate,
         }}
       />
+
+      <TwoFactorSettings initialEnabled={Boolean(secrets.totpSecret)} />
     </div>
   );
 }

@@ -2,13 +2,15 @@
 import { randomBytes } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import bcrypt from "bcryptjs";
 
 const appRoot = process.cwd();
 const secretsPath = join(appRoot, "storage", "secrets.json");
 
 const password = randomBytes(12).toString("base64url");
-const adminPasswordHash = await bcrypt.hash(password, 12);
+// The Docker image has bun but not the bcryptjs package.
+const adminPasswordHash = globalThis.Bun
+  ? await Bun.password.hash(password, { algorithm: "bcrypt", cost: 12 })
+  : await (await import("bcryptjs")).default.hash(password, 12);
 
 let current = {};
 try {

@@ -52,7 +52,7 @@ Briter hashes the password with bcrypt and stores only the hash in `storage/secr
 
 ### 4. Two-factor (optional)
 
-TOTP (Google Authenticator, 1Password, Authy, etc.) is **off by default**.
+TOTP (Google Authenticator, 1Password, Authy, etc.) is **off by default**. You can also turn it on or off later under **Settings → Sign-in**.
 
 If you enable it:
 
@@ -75,8 +75,8 @@ After completing the wizard:
 
 ## Recovery
 
-**Forgot password:** Run `bun run scripts/reset-admin.mjs` from the Briter directory. It generates a new random password and prints it to the console — copy it, then sign in and it stays in effect until you reset again.
+**Forgot password:** Run `bun run scripts/reset-admin.mjs` from the Briter directory, or `docker compose exec web bun scripts/reset-admin.mjs` with Docker. It generates a new random password and prints it to the console — copy it, then sign in and it stays in effect until you reset again.
 
 **Reset everything:** Delete `storage/config.json` and `storage/secrets.json`, then restart. Briter returns to first-boot state.
 
-**Lost TOTP device:** Reset everything (above). TOTP secrets cannot be recovered without the seed.
+**Lost TOTP device:** Run `bun run scripts/disable-two-factor.mjs` from the Briter directory, or `docker compose exec web bun scripts/disable-two-factor.mjs` with Docker. Then sign in with your password and turn on two-factor again in Settings.
