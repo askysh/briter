@@ -20,13 +20,16 @@ docker compose up -d
 
 Open http://localhost:3075, complete the setup wizard, and start writing.
 
-### CLI
+### Local development
 
 ```bash
-bunx create-briter-app my-blog
-cd my-blog
+git clone https://github.com/askysh/briter.git
+cd briter
+bun install
 bun run dev
 ```
+
+To create a separate project to customize, see the [CLI scaffolder](docs/cli.mdx). Briter is not published on npm.
 
 ### One-click deploy
 

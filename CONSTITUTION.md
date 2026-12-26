@@ -35,7 +35,7 @@ Briter supports three install paths, in order of priority:
 
 1. **Docker Compose on a VPS.** The primary path. A $5/mo VPS (DigitalOcean, Hetzner, Linode) runs Briter behind a reverse proxy. A guided install script handles the Docker setup.
 2. **One-click deploy.** Railway, Render, Fly.io — platform-specific configs in the repo. Click a button, connect a domain, done.
-3. **CLI scaffolder.** `bunx create-briter-app my-blog` for developers who want to run locally or customize before deploying.
+3. **CLI scaffolder.** Run from a clone of the repository, for developers who want to run locally or customize before deploying.
 
 All three paths end at the same setup wizard in the browser.
 
