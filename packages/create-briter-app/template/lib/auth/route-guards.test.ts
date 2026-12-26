@@ -1,6 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { Glob } from "bun";
+
+// Other tests change the working directory, so resolve files from this one.
+const ROOT = join(import.meta.dir, "..", "..");
 
 // The middleware only checks that a session cookie exists, not that it is genuine.
 // Every route handler and admin page must therefore run its own guard.
@@ -22,7 +26,7 @@ const ADMIN_PAGES = [
 const HANDLER = /export async function (?:GET|POST|PUT|PATCH|DELETE)\b[\s\S]*?\n}/g;
 
 describe("auth guards", () => {
-  const routes = [...new Glob("app/api/**/route.ts").scanSync(".")].filter(
+  const routes = [...new Glob("app/api/**/route.ts").scanSync(ROOT)].filter(
     (file) => !PUBLIC_ROUTES.has(file),
   );
 
@@ -31,7 +35,7 @@ describe("auth guards", () => {
   });
 
   test.each(routes)("every handler in %s checks the session", (file) => {
-    const handlers = readFileSync(file, "utf8").match(HANDLER) ?? [];
+    const handlers = readFileSync(join(ROOT, file), "utf8").match(HANDLER) ?? [];
     expect(handlers.length).toBeGreaterThan(0);
     for (const handler of handlers) {
       expect(handler).toMatch(/await requireAdmin(?:Mutation)?\(/);
@@ -39,7 +43,7 @@ describe("auth guards", () => {
   });
 
   test.each(ADMIN_PAGES)("%s checks the session before it loads data", (file) => {
-    const source = readFileSync(file, "utf8");
+    const source = readFileSync(join(ROOT, file), "utf8");
     const guard = source.indexOf("await requireAdminPage()");
     const load = source.search(/await (?:createAppServices|Promise\.all)\(/);
     expect(guard).toBeGreaterThan(-1);

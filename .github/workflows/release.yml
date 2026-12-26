@@ -17,11 +17,6 @@ jobs:
       - run: bun install
       - run: bun run test
       - run: bun run build:template
-      - name: Publish create-briter-app to npm
-        working-directory: packages/create-briter-app
-        env:
-          NPM_CONFIG_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: bun publish --access public
       - name: Log in to GHCR
         uses: docker/login-action@v3
         with:

@@ -1,33 +1,38 @@
 ---
 title: "CLI Scaffolder"
-description: "create-briter-app: scaffold a new Briter instance from the command line."
+description: "Create a separate Briter project from a clone of the repository."
 order: 7
 category: "deployment"
 ---
 
 # CLI Scaffolder
 
-`create-briter-app` scaffolds a new Briter project in a directory of your choice. It copies a template snapshot of the current Briter version and optionally runs `bun install`.
+The scaffolder copies a snapshot of Briter into a new directory, so you can customize it apart from the repository. It runs from a clone of the Briter repository.
+
+> **Briter is not published on npm.** Do not install a package named `create-briter-app` from npm: it does not come from this project.
 
 ## Usage
 
+You need [Bun](https://bun.sh) 1.3 or later and Node.js.
+
 ```bash
-bunx create-briter-app my-blog
+git clone https://github.com/askysh/briter.git
+node briter/packages/create-briter-app/index.mjs my-blog
 ```
 
-Or with flags:
+To push posts to an external site, choose the git-target adapter:
 
 ```bash
-bunx create-briter-app my-blog --with-docker --adapter git-target
+node briter/packages/create-briter-app/index.mjs my-blog --adapter=git-target
 ```
 
 ## Flags
 
 | Flag | Description |
 |---|---|
-| `--with-docker` | Include `compose.yaml` and `Dockerfile` |
-| `--adapter local-mdx` | Pre-configure the built-in reader adapter (default) |
-| `--adapter git-target` | Pre-configure the git-target adapter |
+| `--adapter=local-mdx` | Pre-configure the built-in reader adapter (default) |
+| `--adapter=git-target` | Pre-configure the git-target adapter |
+| `--with-docker` | Record in the new README that you plan to use Docker. The Docker files are always included. |
 
 ## What gets created
 
@@ -38,19 +43,20 @@ my-blog/
 ├── content/
 ├── docs/
 ├── lib/
-├── storage/         ← created empty; gitignored
-├── compose.yaml     ← if --with-docker
-├── Dockerfile       ← if --with-docker
+├── storage/         ← holds only config.json; gitignored
+├── compose.yaml
+├── Dockerfile
 ├── package.json
 └── README.md
 ```
 
-After scaffolding, `bun install` runs automatically unless `--skip-install` is passed.
-
 ## After scaffolding
+
+Install the dependencies, then start the app:
 
 ```bash
 cd my-blog
+bun install
 bun run dev
 ```
 
@@ -58,16 +64,8 @@ Open http://localhost:3075 and complete the setup wizard.
 
 ## Updating
 
-The CLI scaffold is a snapshot — it does not auto-update. To update an existing installation:
+The scaffold is a snapshot. It does not update itself. To update an existing installation:
 
-1. Check the [changelog](roadmap) for breaking changes.
+1. Check the [roadmap](roadmap) and the repository changelog for breaking changes.
 2. Run `git pull` if you cloned from GitHub, or manually apply changes from the release diff.
 3. Run `bun install` to update dependencies.
-
-## Publishing to npm
-
-`create-briter-app` is published to npm as part of the release workflow. It is installed via `bunx` (no global install needed). Pin a version for reproducibility:
-
-```bash
-bunx create-briter-app@2.0.0 my-blog
-```

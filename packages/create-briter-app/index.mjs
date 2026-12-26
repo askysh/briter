@@ -15,7 +15,7 @@ function parseArgs(argv) {
 
 const args = parseArgs(process.argv);
 if (!args.target) {
-  console.error("Usage: create-briter-app <dir> [--with-docker] [--adapter=local-mdx|git-target]");
+  console.error("Usage: node packages/create-briter-app/index.mjs <dir> [--with-docker] [--adapter=local-mdx|git-target]");
   process.exit(1);
 }
 

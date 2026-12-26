@@ -35,7 +35,7 @@ and cross-link it.
 
 `packages/create-briter-app/template/` is a **verbatim mirror** of the top-level app (`lib/`,
 `app/`, `components/`, `scripts/`). When you change top-level source, mirror the same change into
-the template so `bunx create-briter-app` scaffolds the current, hardened code. The template has
+the template so the scaffolder scaffolds the current, hardened code. The template has
 its own `tsconfig.json`, and its `*.test.ts` files run as part of `bun test`.
 
 ## Working conventions

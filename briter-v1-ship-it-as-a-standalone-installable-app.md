@@ -6,7 +6,7 @@ Briter exists today as an admin surface inside `/Users/mamac/Dev/personal-site` 
 
 In parallel, `/Users/mamac/Dev/briter` is a clean Next.js 16 + Bun + Tailwind 4 scaffold with a better architecture (adapter pattern, theme system, queue, worker boundary) but only ~30% of the features. No auth, no public reader, no RSS, no SEO, no scroll-sync, no autosave, no preview tokens, no second adapter. Worker defaults to dry-run.
 
-The goal: take the briter scaffold to a **polished v1** that anyone can install via either `bunx create-briter-app my-blog` **or** `docker compose up`. Single user per instance. Briter renders its own public blog by default; an adapter lets power users push content into a separate static site instead. Personal-site is the proving ground — it migrates to consume Briter via the adapter as the final validation milestone.
+The goal: take the briter scaffold to a **polished v1** that anyone can install via either `node packages/create-briter-app/index.mjs my-blog` **or** `docker compose up`. Single user per instance. Briter renders its own public blog by default; an adapter lets power users push content into a separate static site instead. Personal-site is the proving ground — it migrates to consume Briter via the adapter as the final validation milestone.
 
 User-confirmed decisions:
 - **Install:** CLI scaffolder + Docker compose (both).
@@ -160,7 +160,7 @@ Two installable paths from the same repo. Bun workspace: `packages/create-briter
 - `compose.yaml` — two services (`web`, `worker`) sharing the same image, different `command:`. Volumes: `./storage`, `./content`, optional `./.ssh:/run/secrets:ro`.
 - `compose.dev.yaml` — dev overlay.
 - `.dockerignore`.
-- `packages/create-briter-app/{package.json,index.mjs}` — published as `create-briter-app` on npm. Node-only deps, no `inquirer` — just `node:readline` for prompts. Flags: `--with-docker`, `--adapter local-mdx|git-target`.
+- `packages/create-briter-app/{package.json,index.mjs}` — run from a clone; not published on npm. Node-only deps, no `inquirer` — just `node:readline` for prompts. Flags: `--with-docker`, `--adapter local-mdx|git-target`.
 - `packages/create-briter-app/template/` — generated at publish time by `scripts/build-template.mjs`. Excludes `node_modules`, `.next`, `storage/`.
 - `scripts/build-template.mjs` — produces the template snapshot.
 - Root `package.json` becomes a workspace (`workspaces: ["packages/*"]`).
@@ -170,7 +170,7 @@ Two installable paths from the same repo. Bun workspace: `packages/create-briter
 - `package.json` scripts — add `build:template`, `start:standalone`.
 
 **Verify:**
-- `bunx create-briter-app /tmp/test-blog --with-docker` → directory exists, `bun install` ran, README is correct.
+- `node packages/create-briter-app/index.mjs /tmp/test-blog --with-docker` → directory exists, `bun install` ran, README is correct.
 - From `/tmp/test-blog`: `bun run dev` → wizard reachable.
 - `docker compose up --build` → both services pass `/api/health`. Restart compose → state persists in `storage/`.
 
@@ -204,7 +204,7 @@ Personal-site continues to render at akashmishra.com, but its admin surface is r
 - `docs/` (project root) — MDX source: `getting-started.mdx`, `setup-wizard.mdx`, `editor.mdx`, `adapters.mdx`, `external-site-guide.mdx`, `docker.mdx`, `cli.mdx`, `security.mdx`, `architecture.mdx`.
 - `lib/docs/docs-loader.ts` — reads from `docs/`, renders via existing markdown pipeline. Sidebar from frontmatter `order` + `category`.
 - `app/docs/page.tsx`, `app/docs/[slug]/page.tsx` — replaces current stub.
-- `.github/workflows/release.yml` — on tag, publish `create-briter-app` to npm and `briter:latest` to GHCR.
+- `.github/workflows/release.yml` — on tag, publish `briter:latest` to GHCR.
 - `CHANGELOG.md`, rewritten `README.md`, `LICENSE` (MIT recommended).
 
 **Reuse:** `lib/preview/markdown-preview.ts`, Tailwind 4 prose styles.
@@ -260,7 +260,7 @@ After all milestones, this sequence must work:
 
 ```bash
 # Path A — CLI scaffold
-bunx create-briter-app /tmp/blog-a
+node packages/create-briter-app/index.mjs /tmp/blog-a
 cd /tmp/blog-a
 bun run dev
 # → browser to localhost:3075 → setup wizard → write a post → publish → see it at /posts/<slug>
