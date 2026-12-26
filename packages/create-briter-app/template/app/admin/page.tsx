@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { Dashboard } from "@/components/dashboard";
 import { createAppServices } from "@/lib/app/services";
+import { requireAdminPage } from "@/lib/auth/require-admin";
 import { isFirstBoot } from "@/lib/config/runtime-config";
 import { senseDiskUsage } from "@/lib/uploads/disk-usage";
 import { redirect } from "next/navigation";
@@ -10,6 +11,7 @@ export default async function AdminPage() {
   if (await isFirstBoot()) {
     redirect("/setup");
   }
+  await requireAdminPage();
 
   const { repository, queue, uploads, env } = await createAppServices();
   const [posts, queueSummary, scheduled, usedBytes, disk] = await Promise.all([

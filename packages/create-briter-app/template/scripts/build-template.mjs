@@ -21,6 +21,7 @@ const include = [
   "README.md",
   "package.json",
   "bun.lock",
+  "middleware.ts",
   "next.config.ts",
   "postcss.config.mjs",
   "tsconfig.json",

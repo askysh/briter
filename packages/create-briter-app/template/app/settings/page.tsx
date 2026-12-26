@@ -1,11 +1,14 @@
 export const dynamic = "force-dynamic";
 
 import { SettingsForm } from "@/components/settings-form";
+import { requireAdminPage } from "@/lib/auth/require-admin";
 import { loadRuntimeConfig } from "@/lib/config/runtime-config";
 import { resolveTheme } from "@/lib/theme/resolve";
 import { loadThemeConfig } from "@/lib/theme/store";
 
 export default async function SettingsPage() {
+  await requireAdminPage();
+
   const [config, runtime] = await Promise.all([
     loadThemeConfig(),
     loadRuntimeConfig(),
